@@ -208,7 +208,18 @@ export function ContributionTimeline({ embedded = false, calendar = TEAM_CALENDA
     const iterId = iter?.parseHash(window.location.hash)
     if (iterId) {
       openIteration(iterId, { jump: true })
-      return undefined
+      // Arrived from another page (the Season cards' "Follow it on the
+      // calendar"): `#iter-<id>` names no element, so the browser doesn't
+      // scroll. Bring the calendar into view once the figures above it have
+      // laid out, or the reader lands at the top of the page.
+      const show = () =>
+        requestAnimationFrame(() => rootRef.current?.scrollIntoView({ block: "start" }))
+      if (document.readyState === "complete") {
+        show()
+        return undefined
+      }
+      window.addEventListener("load", show, { once: true })
+      return () => window.removeEventListener("load", show)
     }
     const initialHashId = parseHash(window.location.hash)
     if (initialHashId) {
