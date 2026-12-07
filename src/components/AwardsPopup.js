@@ -1,0 +1,603 @@
+// Popup pattern adapted from iGEM Brno Czech Republic 2025
+// https://2025.igem.wiki/brno-czech-republic/ (CC BY 4.0)
+
+import React, { useEffect, useRef, useState } from "react"
+import { createPortal } from "react-dom"
+import styled, { keyframes } from "styled-components"
+
+const STORAGE_KEY = "petabite-awards-dismissed-v1"
+
+
+const AWARDS = [
+  { icon: "🏆", label: "Top 10 Overgraduate Project"},
+  { icon: "💻", label: "Best Model"},
+  { icon: "🥇", label: "Gold Medal: Excellence in Synthetic Biology"},
+]
+
+const NOMINATIONS = [
+  "Best Hardware",
+  "Best Wiki",
+  "Best Entrepreneurship",
+  "Best Bioremediation Project",
+]
+
+const VIDEOS = [
+  { label: "Watch our Promotional Video", href: "https://video.igem.org/w/ddWX3QzVYppuzVURsaWEGX" },
+  { label: "Watch our Presentation Video", href: "https://video.igem.org/w/ipj2SLTMPEziGRQE5Wsqk2" },
+]
+
+const HERO_IMAGES = [
+  { src: "https://static.igem.wiki/teams/6187/wiki/awards-popup/img-4315.avif", alt: "" },
+  { src: "https://static.igem.wiki/teams/6187/wiki/awards-popup/carousel-pics/img-7325.avif", alt: "" },
+  { src: "https://static.igem.wiki/teams/6187/wiki/awards-popup/img-4307.avif", alt: "" },
+  { src: "https://static.igem.wiki/teams/6187/wiki/awards-popup/carousel-pics/cachedmedia.avif", alt: "" },
+  { src: "https://static.igem.wiki/teams/6187/wiki/awards-popup/carousel-pics/img-3176.avif", alt: "" },
+  { src: "https://static.igem.wiki/teams/6187/wiki/awards-popup/carousel-pics/img-3813.avif", alt: "" },
+  { src: "https://static.igem.wiki/teams/6187/wiki/awards-popup/carousel-pics/img-4316.avif", alt: "" },
+  { src: "https://static.igem.wiki/teams/6187/wiki/awards-popup/carousel-pics/img-5445.avif", alt: "" },
+  { src: "https://static.igem.wiki/teams/6187/wiki/awards-popup/carousel-pics/img-9279.avif", alt: "" },
+  { src: "https://static.igem.wiki/teams/6187/wiki/awards-popup/carousel-pics/img-4317.avif", alt: "" },
+  { src: "https://static.igem.wiki/teams/6187/wiki/awards-popup/carousel-pics/pxl-20261024-004914598.avif", alt: " " },
+]
+const PETABITE_LOGO_SRC = ""
+// ───────────────────────────────────────────────────────────────────────────
+
+const CONFETTI_COLORS = ["#af6086", "#e0b598", "#70a3a9", "#98ad98", "#e7ce9f", "#436a82"]
+
+/** Falling paper, five seconds, then it clears itself. */
+function runConfetti(canvas) {
+  const ctx = canvas.getContext("2d")
+  const dpr = window.devicePixelRatio || 1
+  const resize = () => {
+    canvas.width = canvas.clientWidth * dpr
+    canvas.height = canvas.clientHeight * dpr
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+  }
+  resize()
+
+  const pieces = Array.from({ length: 140 }, () => ({
+    x: Math.random() * canvas.clientWidth,
+    y: -20 - Math.random() * canvas.clientHeight * 0.6,
+    w: 6 + Math.random() * 6,
+    h: 9 + Math.random() * 8,
+    vx: -0.6 + Math.random() * 1.2,
+    vy: 1.4 + Math.random() * 2.2,
+    angle: Math.random() * Math.PI,
+    spin: -0.12 + Math.random() * 0.24,
+    color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
+  }))
+
+  const start = performance.now()
+  let raf
+
+  const frame = (now) => {
+    const elapsed = now - start
+    ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight)
+    ctx.globalAlpha = elapsed > 3500 ? Math.max(0, 1 - (elapsed - 3500) / 1500) : 1
+
+    pieces.forEach((p) => {
+      p.x += p.vx
+      p.y += p.vy
+      p.angle += p.spin
+      ctx.save()
+      ctx.translate(p.x, p.y)
+      ctx.rotate(p.angle)
+      ctx.fillStyle = p.color
+      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h)
+      ctx.restore()
+    })
+
+    if (elapsed < 5000) raf = requestAnimationFrame(frame)
+    else ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight)
+  }
+
+  raf = requestAnimationFrame(frame)
+  window.addEventListener("resize", resize)
+  return () => {
+    cancelAnimationFrame(raf)
+    window.removeEventListener("resize", resize)
+  }
+}
+
+const AwardsPopup = () => {
+  const [open, setOpen] = useState(false)
+  const closeRef = useRef(null)
+  const canvasRef = useRef(null)
+  const [slide, setSlide] = useState(0)
+  const total = HERO_IMAGES.length
+  const go = (n) => setSlide((n + total) % total)
+
+  // Decide after mount: localStorage does not exist while Gatsby builds.
+  useEffect(() => {
+    let dismissed = false
+    try {
+      dismissed = window.localStorage.getItem(STORAGE_KEY) === "1"
+    } catch (err) {
+      // Private browsing or blocked storage: show it, do not crash.
+    }
+    if (!dismissed) setOpen(true)
+  }, [])
+
+  const close = () => {
+    setOpen(false)
+    try {
+      window.localStorage.setItem(STORAGE_KEY, "1")
+    } catch (err) {
+      // Nothing to do; it will simply show again next visit.
+    }
+  }
+
+  // Escape to close, lock the page behind, move focus in and back out.
+  useEffect(() => {
+    if (!open) return undefined
+    const opener = document.activeElement
+    const root = document.documentElement
+    const prevOverflow = root.style.overflow
+
+    const onKey = (e) => {
+      if (e.key === "Escape") close()
+    }
+
+    root.style.overflow = "hidden"
+    document.addEventListener("keydown", onKey)
+    closeRef.current?.focus({ preventScroll: true })
+
+    return () => {
+      document.removeEventListener("keydown", onKey)
+      root.style.overflow = prevOverflow
+      opener?.focus?.({ preventScroll: true })
+    }
+  }, [open])
+
+  // Confetti, unless the visitor has asked for less motion.
+  useEffect(() => {
+    if (!open || !canvasRef.current) return undefined
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      return undefined
+    }
+    return runConfetti(canvasRef.current)
+  }, [open])
+
+  if (!open || typeof document === "undefined") return null
+
+  return createPortal(
+    <>
+      <Backdrop onClick={close} aria-hidden="true" />
+      <Confetti ref={canvasRef} aria-hidden="true" />
+      <Card role="dialog" aria-modal="true" aria-labelledby="awards-heading">
+        <Close ref={closeRef} type="button" onClick={close} aria-label="Close">
+          <span aria-hidden="true">✕</span>
+        </Close>
+
+        <Logo id="awards-heading">
+          <img src={PETABITE_LOGO_SRC} alt="PetaBite" />
+        </Logo>
+
+        <Subhead>Thank you for a fantastic cycle!</Subhead>
+
+        <Hero>
+          {HERO_IMAGES[0].src ? (
+            <Carousel>
+              <img src={HERO_IMAGES[slide].src} alt={HERO_IMAGES[slide].alt} />
+              {total > 1 && (
+                <>
+                  <NavButton
+                    type="button"
+                    $side="left"
+                    onClick={() => go(slide - 1)}
+                    aria-label="Previous photo"
+                  >
+                    ‹
+                  </NavButton>
+                  <NavButton
+                    type="button"
+                    $side="right"
+                    onClick={() => go(slide + 1)}
+                    aria-label="Next photo"
+                  >
+                    ›
+                  </NavButton>
+                  <Dots>
+                    {HERO_IMAGES.map((img, i) => (
+                      <Dot
+                        key={i}
+                        type="button"
+                        $active={i === slide}
+                        onClick={() => go(i)}
+                        aria-label={`Photo ${i + 1} of ${total}`}
+                        aria-current={i === slide}
+                      />
+                    ))}
+                  </Dots>
+                </>
+              )}
+            </Carousel>
+          ) : (
+            <Placeholder>Photos go here</Placeholder>
+          )}
+        </Hero>
+
+        <Lead> This year, iGEM Toronto is honoured to have won:</Lead>
+
+        <AwardList>
+          {AWARDS.map((award) => (
+            <li key={award.label}>
+              <span aria-hidden="true">{award.icon}</span>{" "}
+              <b>{award.href ? <a href={award.href}>{award.label}</a> : award.label}</b>
+            </li>
+          ))}
+        </AwardList>
+
+        <Links>
+          {VIDEOS.map((video) => (
+            <a key={video.label} href={video.href} target="_blank" rel="noreferrer">
+              {video.label}
+            </a>
+          ))}
+        </Links>
+
+        <Nominations>
+          PetaBite also received nominations for the following awards:{" "}
+          {NOMINATIONS.map((name, i) => (
+            <React.Fragment key={name}>
+              {i > 0 && (i === NOMINATIONS.length - 1 ? " and " : ", ")}
+              <b>{name}</b>
+            </React.Fragment>
+          ))}
+          . We are grateful for all of the conversations, experiences, and support that made this possible.
+        </Nominations>
+
+        <Cta href="/project/description/" onClick={close}>
+          Explore PetaBite!
+        </Cta>
+        <Socials>
+             <a href="mailto:igem@g.skule.ca" >Email us</a>
+             <a href="https://www.instagram.com/igemtoronto/" target="_blank" rel="noopener noreferrer">Instagram</a>
+             <a href="https://ca.linkedin.com/company/igem-toronto" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+             <a href="https://igem.skule.ca/" >iGEM Toronto</a>
+        </Socials>
+      </Card>
+    </>,
+    document.body
+  )
+}
+
+export default AwardsPopup
+/* ── Styles ── */
+
+const Backdrop = styled.div`
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: rgba(6, 32, 43, 0.55);
+  backdrop-filter: blur(3px);
+`
+
+const Confetti = styled.canvas`
+  position: fixed;
+  inset: 0;
+  z-index: 10001;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+`
+
+const Card = styled.div`
+  position: fixed;
+  z-index: 10002;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(56rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: clamp(1.25rem, 4vw, 2rem) clamp(1.5rem, 8vw, 5rem);
+  border-radius: 1rem;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  text-align: center;
+  box-shadow: 0 1.5rem 3rem rgba(6, 32, 43, 0.3);
+
+  background-color: #e8f2f0;
+  background-image: url("https://static.igem.wiki/teams/6187/wiki/awards-popup/img-4312.avif");
+  background-repeat: no-repeat;
+  background-position: center bottom;
+  background-attachment: local;
+  background-size: 100% auto;
+`
+
+const Close = styled.button`
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-muted);
+  font-size: 1rem;
+  cursor: pointer;
+
+  &:hover {
+    background: rgba(6, 32, 43, 0.08);
+    color: var(--color-text);
+  }
+`
+
+const Logo = styled.div`
+  display: flex;
+  justify-content: center;
+  margin-bottom: 0.5rem;
+
+  img {
+    width: 100%;
+    max-width: 22rem;
+    height: auto;
+    margin: -3.5rem 0 -6rem;
+  }
+`
+
+const LogoFallback = styled.span`
+  font-size: 2rem;
+  font-weight: 700;
+`
+
+const Subhead = styled.p`
+  margin: 0 0 1.25rem;
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: 900;
+  opacity: 0.85;
+  color: #275f61;
+`
+
+const Hero = styled.div`
+  margin-bottom: 1.25rem;
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    object-position: center;
+    border-radius: 0.75rem;
+  }
+`
+
+const Carousel = styled.div`
+  position: relative;
+  border-radius: 0.75rem;
+  overflow: hidden;
+
+  img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+  }
+`
+
+const NavButton = styled.button`
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  ${(p) => (p.$side === "left" ? "left: 0.5rem;" : "right: 0.5rem;")}
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(180, 137, 30, 0.64);
+  color: #fff;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+
+  &:hover {
+    background: rgba(185, 118, 25, 0.7);
+  }
+`
+
+const Dots = styled.div`
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.6rem;
+  display: flex;
+  justify-content: center;
+  gap: 0.4rem;
+`
+
+const Dot = styled.button`
+  width: 0.5rem;
+  height: 0.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  background: ${(p) => (p.$active ? "#ffffff" : "rgba(255, 255, 255, 0.45)")};
+`
+
+const Placeholder = styled.div`
+  display: grid;
+  place-items: center;
+  height: 22rem;
+  border: 2px dashed var(--color-border);
+  border-radius: 0.75rem;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+`
+
+const Lead = styled.p`
+  margin: 0 0 0.75rem;
+  color: var(--color-body);
+`
+
+const shimmer = keyframes`
+  from { background-position: 0% 50%; }
+  to   { background-position: 200% 50%; }
+`
+
+const sheen = keyframes`
+  0%        { transform: translateX(-150%) skewX(-20deg); }
+  60%, 100% { transform: translateX(250%) skewX(-20deg); }
+`
+
+const AwardList = styled.ul`
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  list-style: none;
+  font-size: 1rem;
+  line-height: 1.35;
+
+  li {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 1rem 0.75rem;
+    border-radius: 0.9rem;
+    background: rgba(245, 253, 253, 0.6);
+    border: 1px solid rgba(63, 142, 136, 0.25);
+    box-shadow: 0 0.4rem 1rem rgba(24, 155, 144, 0.14);
+  }
+
+    li::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 40%;
+    height: 100%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(210, 250, 241, 0.35),
+      transparent
+    );
+    transform: translateX(-150%) skewX(-20deg);
+    pointer-events: none;
+  }
+
+  li::after {
+    animation: ${sheen} 4s ease-in-out infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    li:hover::after { animation: none; }
+  }
+
+  li > span {
+    font-size: 1.9rem;
+    line-height: 1;
+  }
+
+  @media (max-width: 600px) {
+    grid-template-columns: 1fr;
+  }
+
+    b {
+    background: linear-gradient(
+      100deg,
+      #71b9c1 0%,
+      #4f9c9a 15%,
+      #3f8e88 32%,
+      #275f6d 46%,
+      #275f6d 56%,
+      #3f8e88 70%,
+      #4f9c9a 85%,
+      #71b9c1 100%
+    );
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: ${shimmer} 6s linear infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    b { animation: none; }
+  }
+`
+
+const Links = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 1.5rem;
+  margin-bottom: 1rem;
+
+  a {
+    color: #9c6709;
+    font-weight: 600;
+    text-decoration: underline;
+  }
+`
+
+const Nominations = styled.p`
+  margin: 0;
+  color: var(--color-body);
+  font-size: 0.95rem;
+
+  b {
+    background: linear-gradient(
+      100deg,
+      #71b9c6 0%,
+      #4f9c9a 15%,
+      #3f8e8a 32%,
+      #275f61 46%,
+      #275f61 56%,
+      #3f8e8a 70%,
+      #4f9c9a 85%,
+      #71b9c6 100%
+    );
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: ${shimmer} 6s linear infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    b { animation: none; }
+  }
+`
+
+const Cta = styled.a`
+  display: inline-block;
+  padding: 0.7rem 1.5rem;
+  border-radius: 999px;
+  background: #9c6709;
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: none;
+  margin-top: 1.25rem;
+
+  &:hover {
+    filter: brightness(0.92);
+  }
+`
+
+const Socials = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.25rem;
+  margin-top: 1rem;
+  font-size: 0.9rem;
+
+  a {
+    color: #ffffff;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-shadow: 0 1px 3px rgba(6, 32, 43, 0.6);
+  }
+`
