@@ -1170,8 +1170,11 @@ export const OUTREACH_SCENE = {
       },
       bonk: {
         head: [955, 1530],
-        // Where it's off the box, so the box's text keeps the pointer.
-        hit: [1000, 1500, 1106, 2044],
+        // Where it's off the box, so the box's text keeps the pointer. In
+        // painted px: the box's right edge (988 drawn) is 884 + (988 - 952)
+        // / (147 / 222) ≈ 938 painted, so the hit starts there and takes in
+        // the head and chest, not just the back and tail (x ≥ 1000 did).
+        hit: [938, 1500, 1106, 2044],
         acorn: OUTREACH_ACORN,
       },
       front: "top",
