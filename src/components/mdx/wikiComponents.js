@@ -21,6 +21,7 @@ import EcosystemMapFigure from "../EcosystemMapFigure.js"
 import PetadexGame from "../PetadexGame.js"
 import { FeatureCard, FeatureCards } from "./FeatureCards.js"
 import { Expandable } from "./ExpandWindow.js"
+import { CinematicToggle } from "./CinematicMode.js"
 import { useFigureViewer, ViewableImage } from "./FigureViewer.js"
 import { EndingBottleNav } from "./EndingBottleNav.js"
 import { InteractiveGizmo } from "./interactive/InteractiveGizmo.js"
@@ -342,6 +343,7 @@ export const mdxComponents = {
   FeatureCards,
   FeatureCard,
   Expandable,
+  CinematicToggle,
   EndingBottleNav,
 }
 

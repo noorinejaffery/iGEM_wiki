@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react"
 import { Link } from "gatsby"
 import styled from "styled-components"
+import { useCinematicMode } from "./CinematicMode.js"
 
 /**
  * A block that grows to fill the window as the reader scrolls down to it.
@@ -26,8 +27,9 @@ import styled from "styled-components"
  * (or, when it doesn't grow, the browser's own jump lands on the figure
  * itself). `minimizeOnLeave` has leaving it downward (Continue, a firm scroll
  * down, or a jump past it) minimize it as well, so it is back in the text
- * once the reader has moved on. Off (`off`), on a narrow screen, or with
- * reduced motion, it stays as `children(false, false)`.
+ * once the reader has moved on. Off (`off`), with Cinematic mode off (the
+ * reader's switch, see CinematicMode), on a narrow screen, or with reduced
+ * motion, it stays as `children(false, false)`.
  */
 
 /** Where the grow starts: the block's top this far down the window (0-1). */
@@ -139,7 +141,8 @@ export const ScrollExpand = ({
   const restH = useRef(0)
   const proceed = useRef(() => {})
   const minimize = useRef(() => {})
-  const live = wide && !off
+  const cinematic = useCinematicMode()
+  const live = wide && !off && cinematic
 
   // Only on a screen wide enough for the grow to be worth it, and only for
   // readers who don't ask for less motion.
