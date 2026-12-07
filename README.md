@@ -1,6 +1,6 @@
 # iGEM Toronto 2026 — Wiki
 
-Built with **Gatsby**, **Styled Components**, **MDX**, and an optional **Payload CMS** pilot for visual editing.
+Built with **Gatsby**, **Styled Components** and **MDX**.
 
 ---
 
@@ -44,9 +44,7 @@ src/
 ├── templates/wiki-mdx.js  ← Layout wrapper for MDX pages
 └── data/                  ← Team CSV, sponsor placeholders
 
-cms/payload-app/           ← Payload CMS (optional authoring UI)
 scripts/validate-content.mjs
-docs/vercel-demo-deployment.md  ← Hosted team demo guide
 ```
 
 Most wiki pages live in `src/content/wiki/**/index.mdx`. Use `src/content/wiki/_template.mdx` for new pages.
@@ -106,17 +104,6 @@ in-text number scrolls to its bibliography entry.
 | `npm run serve` | Preview production build locally |
 | `npm run clean` | Clear Gatsby cache |
 | `npm run sync:igem` | Push GitHub `main` to a new iGEM GitLab merge-request branch |
-| `npm run payload:develop` | Payload admin at http://localhost:3000/admin |
-| `npm run payload:import-mdx` | Import existing MDX into Payload |
-| `npm run payload:export` | Export published Payload pages to MDX |
-| `npm run payload:sync` | Export + validate |
-| `npm run build:demo` | Sync from hosted Payload + Gatsby build (Vercel) |
-
----
-
-## Payload CMS & Vercel demo
-
-See `docs/payload-cms-workflow.md` (local) and **`docs/vercel-demo-deployment.md`** (hosted demo).
 
 ---
 

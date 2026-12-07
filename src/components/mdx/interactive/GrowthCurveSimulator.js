@@ -3,7 +3,7 @@ import styled from "styled-components"
 
 /**
  * Example interactive "gizmo": a logistic growth model authors can embed in the
- * middle of a wiki page. Subteams configure the defaults via Payload; readers
+ * middle of a wiki page. Authors set the defaults with the gizmo's `config`; readers
  * drag the sliders and the curve + readout update live.
  *
  * Pure React state + inline SVG — no external libraries and no browser-only

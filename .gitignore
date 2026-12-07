@@ -59,13 +59,6 @@ typings/
 .config/gatsby/
 public
 
-# Payload CMS build output (source under cms/ is tracked)
-cms/payload-app/.next/
-cms/payload-app/node_modules/
-cms/payload-app/.env
-cms/payload-app/*.db
-cms/payload-app/media/
-
 # Local IDE / editor artifacts
 .cursor/
 .kiro/
@@ -79,7 +72,6 @@ yarn-error.log
 .pnp.js
 # Yarn Integrity file
 .yarn-integrity
-.vercel
 
 # Local staging (e.g. hardware-notebook upload packs)
 tmp/

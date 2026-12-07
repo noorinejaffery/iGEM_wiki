@@ -16,10 +16,8 @@ const EmbeddedContributionTimeline = (props) => (
  *   1. Build an SSR-safe React component in this folder (state + SVG/canvas is
  *      fine; guard any window/document access).
  *   2. Register it here under a stable key.
- *   3. Add the same key to the `gizmo` select options in
- *      cms/payload-app/src/blocks/wikiContentBlocks.ts so editors can pick it.
  *
- * Nothing else changes — the export pipeline and MDX wiring stay the same.
+ * Nothing else changes — the MDX wiring stays the same.
  */
 export const interactiveRegistry = {
   growthCurve: GrowthCurveSimulator,

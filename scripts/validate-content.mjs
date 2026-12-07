@@ -1,7 +1,6 @@
 import fs from "fs"
 import path from "path"
 import process from "process"
-import { USE_PAYLOAD_EXPORTS } from "../content-source.config.mjs"
 import { STANDARD_ROUTE_ALIASES } from "../src/data/standardRoutes.mjs"
 
 const root = process.cwd()
@@ -102,10 +101,6 @@ function pageRouteFromFile(filePath) {
   return `/${rel}/`
 }
 
-function isPayloadExport(filePath) {
-  return relative(filePath).split("/").includes("_payload-export")
-}
-
 function validateFrontmatter(filePath, frontmatter) {
   for (const key of requiredFrontmatter) {
     if (key === "section" && sectionlessPages.has(frontmatter.path)) continue
@@ -146,7 +141,7 @@ function validateFrontmatter(filePath, frontmatter) {
 const mdxFiles = walk(
   contentRoot,
   (filePath) => filePath.endsWith(".mdx") && !path.basename(filePath).startsWith("_")
-).filter((filePath) => USE_PAYLOAD_EXPORTS || !isPayloadExport(filePath))
+)
 
 const mdxRoutes = new Map()
 for (const filePath of mdxFiles) {
@@ -165,27 +160,6 @@ for (const filePath of mdxFiles) {
     const existing = mdxRoutes.get(frontmatter.path)
 
     if (existing) {
-      const existingIsPayloadExport = isPayloadExport(existing.filePath)
-      const currentIsPayloadExport = isPayloadExport(filePath)
-      const preferredLocal = [existing, { filePath, frontmatter }].find(
-        (candidate) =>
-          !isPayloadExport(candidate.filePath) && candidate.frontmatter.preferLocal === true
-      )
-
-      if (preferredLocal) {
-        mdxRoutes.set(frontmatter.path, preferredLocal)
-        continue
-      }
-
-      if (existingIsPayloadExport && !currentIsPayloadExport) {
-        continue
-      }
-
-      if (!existingIsPayloadExport && currentIsPayloadExport) {
-        mdxRoutes.set(frontmatter.path, { filePath, frontmatter })
-        continue
-      }
-
       errors.push(
         `Duplicate MDX path "${frontmatter.path}" in ${relative(filePath)} and ${relative(
           existing.filePath

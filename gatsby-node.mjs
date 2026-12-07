@@ -1,6 +1,5 @@
 import path from "path"
 import TerserPlugin from "terser-webpack-plugin"
-import { USE_PAYLOAD_EXPORTS } from "./content-source.config.mjs"
 import { STANDARD_ROUTE_ALIASES } from "./src/data/standardRoutes.mjs"
 
 const wikiTemplate = path.resolve(`./src/templates/wiki-mdx.js`)
@@ -77,7 +76,6 @@ export async function createPages({ actions, graphql, reporter }) {
           id
           frontmatter {
             path
-            preferLocal
           }
           internal {
             contentFilePath
@@ -107,32 +105,12 @@ export async function createPages({ actions, graphql, reporter }) {
   const nodes = result.data.allMdx.nodes
     .filter((node) => !path.basename(node.internal.contentFilePath).startsWith(`_`))
     .filter((node) => !excludedPrefixes.some((prefix) => node.frontmatter.path.startsWith(prefix)))
-    .filter((node) => USE_PAYLOAD_EXPORTS || !isPayloadExport(node))
-    .sort((a, b) => Number(isPayloadExport(b)) - Number(isPayloadExport(a)))
 
   for (const node of nodes) {
     const pagePath = node.frontmatter.path
     const existing = selectedRoutes.get(pagePath)
 
     if (existing) {
-      const preferredLocal = [existing, node].find(
-        (candidate) => !isPayloadExport(candidate) && candidate.frontmatter.preferLocal === true
-      )
-
-      if (preferredLocal) {
-        selectedRoutes.set(pagePath, preferredLocal)
-        continue
-      }
-
-      if (isPayloadExport(existing) && !isPayloadExport(node)) {
-        continue
-      }
-
-      if (!isPayloadExport(existing) && isPayloadExport(node)) {
-        selectedRoutes.set(pagePath, node)
-        continue
-      }
-
       reporter.panicOnBuild(`Duplicate MDX wiki path found: ${pagePath}`)
       return
     }
@@ -170,8 +148,4 @@ export async function createPages({ actions, graphql, reporter }) {
       },
     })
   }
-}
-
-function isPayloadExport(node) {
-  return node.internal.contentFilePath.replace(/\\/g, `/`).split(`/`).includes(`_payload-export`)
 }
