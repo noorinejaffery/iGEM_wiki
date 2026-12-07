@@ -39,7 +39,7 @@ const HERO_IMAGES = [
   { src: "https://static.igem.wiki/teams/6187/wiki/awards-popup/carousel-pics/img-4317.avif", alt: "" },
   { src: "https://static.igem.wiki/teams/6187/wiki/awards-popup/carousel-pics/pxl-20261024-004914598.avif", alt: " " },
 ]
-const PETABITE_LOGO_SRC = " "
+const PETABITE_LOGO_SRC = ""
 // ───────────────────────────────────────────────────────────────────────────
 
 const CONFETTI_COLORS = ["#af6086", "#e0b598", "#70a3a9", "#98ad98", "#e7ce9f", "#436a82"]
@@ -170,9 +170,7 @@ const AwardsPopup = () => {
         </Close>
 
         <Logo id="awards-heading">
-             {PETABITE_LOGO_SRC
-                ? <img src={PETABITE_LOGO_SRC} alt="PetaBite" />
-                : <LogoFallback>PetaBite</LogoFallback>}
+          <img src={PETABITE_LOGO_SRC} alt="PetaBite" />
         </Logo>
 
         <Subhead>Thank you for a fantastic cycle!</Subhead>
@@ -250,7 +248,7 @@ const AwardsPopup = () => {
         </Nominations>
 
         <Cta href="/project/description/" onClick={close}>
-          Explore our Wiki!
+          Explore PetaBite!
         </Cta>
         <Socials>
              <a href="mailto:igem@g.skule.ca" >Email us</a>
