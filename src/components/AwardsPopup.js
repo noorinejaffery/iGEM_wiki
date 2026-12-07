@@ -26,7 +26,19 @@ const VIDEOS = [
   { label: "Watch our Presentation Video", href: "https://video.igem.org/w/ipj2SLTMPEziGRQE5Wsqk2" },
 ]
 
-const PETAMON_SRC = "https://static.igem.wiki/teams/6187/wiki/awards-popup/img-4315.avif" /**@ noorine insert illustration when complete. */
+const HERO_IMAGES = [
+  { src: "https://static.igem.wiki/teams/6187/wiki/awards-popup/img-4315.avif", alt: "" },
+  { src: "https://static.igem.wiki/teams/6187/wiki/awards-popup/carousel-pics/img-7325.avif", alt: "" },
+  { src: "https://static.igem.wiki/teams/6187/wiki/awards-popup/img-4307.avif", alt: "" },
+  { src: "https://static.igem.wiki/teams/6187/wiki/awards-popup/carousel-pics/cachedmedia.avif", alt: "" },
+  { src: "https://static.igem.wiki/teams/6187/wiki/awards-popup/carousel-pics/img-3176.avif", alt: "" },
+  { src: "https://static.igem.wiki/teams/6187/wiki/awards-popup/carousel-pics/img-3813.avif", alt: "" },
+  { src: "https://static.igem.wiki/teams/6187/wiki/awards-popup/carousel-pics/img-4316.avif", alt: "" },
+  { src: "https://static.igem.wiki/teams/6187/wiki/awards-popup/carousel-pics/img-5445.avif", alt: "" },
+  { src: "https://static.igem.wiki/teams/6187/wiki/awards-popup/carousel-pics/img-9279.avif", alt: "" },
+  { src: "https://static.igem.wiki/teams/6187/wiki/awards-popup/carousel-pics/img-4317.avif", alt: "" },
+  { src: "https://static.igem.wiki/teams/6187/wiki/awards-popup/carousel-pics/pxl-20261024-004914598.avif", alt: " " },
+]
 const PETABITE_LOGO_SRC = " "
 // ───────────────────────────────────────────────────────────────────────────
 
@@ -91,6 +103,9 @@ const AwardsPopup = () => {
   const [open, setOpen] = useState(false)
   const closeRef = useRef(null)
   const canvasRef = useRef(null)
+  const [slide, setSlide] = useState(0)
+  const total = HERO_IMAGES.length
+  const go = (n) => setSlide((n + total) % total)
 
   // Decide after mount: localStorage does not exist while Gatsby builds.
   useEffect(() => {
@@ -163,10 +178,44 @@ const AwardsPopup = () => {
         <Subhead>Thank you for a fantastic cycle!</Subhead>
 
         <Hero>
-          {PETAMON_SRC ? (
-            <img src={PETAMON_SRC} alt="A PETamon holding the team's medals" />
+          {HERO_IMAGES[0].src ? (
+            <Carousel>
+              <img src={HERO_IMAGES[slide].src} alt={HERO_IMAGES[slide].alt} />
+              {total > 1 && (
+                <>
+                  <NavButton
+                    type="button"
+                    $side="left"
+                    onClick={() => go(slide - 1)}
+                    aria-label="Previous photo"
+                  >
+                    ‹
+                  </NavButton>
+                  <NavButton
+                    type="button"
+                    $side="right"
+                    onClick={() => go(slide + 1)}
+                    aria-label="Next photo"
+                  >
+                    ›
+                  </NavButton>
+                  <Dots>
+                    {HERO_IMAGES.map((img, i) => (
+                      <Dot
+                        key={i}
+                        type="button"
+                        $active={i === slide}
+                        onClick={() => go(i)}
+                        aria-label={`Photo ${i + 1} of ${total}`}
+                        aria-current={i === slide}
+                      />
+                    ))}
+                  </Dots>
+                </>
+              )}
+            </Carousel>
           ) : (
-            <Placeholder>PETamon illustration goes here</Placeholder>
+            <Placeholder>Photos go here</Placeholder>
           )}
         </Hero>
 
@@ -317,6 +366,59 @@ const Hero = styled.div`
     object-position: center;
     border-radius: 0.75rem;
   }
+`
+
+const Carousel = styled.div`
+  position: relative;
+  border-radius: 0.75rem;
+  overflow: hidden;
+
+  img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+  }
+`
+
+const NavButton = styled.button`
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  ${(p) => (p.$side === "left" ? "left: 0.5rem;" : "right: 0.5rem;")}
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(180, 137, 30, 0.64);
+  color: #fff;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+
+  &:hover {
+    background: rgba(185, 118, 25, 0.7);
+  }
+`
+
+const Dots = styled.div`
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.6rem;
+  display: flex;
+  justify-content: center;
+  gap: 0.4rem;
+`
+
+const Dot = styled.button`
+  width: 0.5rem;
+  height: 0.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  background: ${(p) => (p.$active ? "#ffffff" : "rgba(255, 255, 255, 0.45)")};
 `
 
 const Placeholder = styled.div`
