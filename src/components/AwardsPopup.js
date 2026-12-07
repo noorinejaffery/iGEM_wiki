@@ -1,3 +1,6 @@
+// Popup pattern adapted from iGEM Brno Czech Republic 2025
+// https://2025.igem.wiki/brno-czech-republic/ (CC BY 4.0)
+
 import React, { useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import styled, { keyframes } from "styled-components"
@@ -23,8 +26,8 @@ const VIDEOS = [
   { label: "Watch our Presentation Video", href: "https://video.igem.org/w/ipj2SLTMPEziGRQE5Wsqk2" },
 ]
 
-const PETAMON_SRC = "https://static.igem.wiki/teams/6187/wiki/homepage-components/logo-animation-files/untitled-artwork-5.avif" /**@ noorine insert illustration when complete. */
-const PETABITE_LOGO_SRC = ""
+const PETAMON_SRC = "https://static.igem.wiki/teams/6187/wiki/awards-popup/img-4315.avif" /**@ noorine insert illustration when complete. */
+const PETABITE_LOGO_SRC = " "
 // ───────────────────────────────────────────────────────────────────────────
 
 const CONFETTI_COLORS = ["#af6086", "#e0b598", "#70a3a9", "#98ad98", "#e7ce9f", "#436a82"]
@@ -134,7 +137,7 @@ const AwardsPopup = () => {
   // Confetti, unless the visitor has asked for less motion.
   useEffect(() => {
     if (!open || !canvasRef.current) return undefined
-    if (window.matchMedia?.("(prefers-reduced-motion: reduced)").matches) {
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
       return undefined
     }
     return runConfetti(canvasRef.current)
@@ -197,8 +200,6 @@ const AwardsPopup = () => {
           . We are grateful for all of the conversations, experiences, and support that made this possible.
         </Nominations>
 
-        <Rule />
-
         <Cta href="/project/description/" onClick={close}>
           Explore our Wiki!
         </Cta>
@@ -244,13 +245,19 @@ const Card = styled.div`
   max-height: calc(100vh - 2rem);
   overflow-y: auto;
   box-sizing: border-box;
-  padding: clamp(1.25rem, 4vw, 2rem);
+  padding: clamp(1.25rem, 4vw, 2rem) clamp(1.5rem, 8vw, 5rem);
   border-radius: 1rem;
-  background: #e8f2f0;
   color: var(--color-text);
   font-family: var(--font-body);
   text-align: center;
   box-shadow: 0 1.5rem 3rem rgba(6, 32, 43, 0.3);
+
+  background-color: #e8f2f0;
+  background-image: url("https://static.igem.wiki/teams/6187/wiki/awards-popup/img-4312.avif");
+  background-repeat: no-repeat;
+  background-position: center bottom;
+  background-attachment: local;
+  background-size: 100% auto;
 `
 
 const Close = styled.button`
@@ -463,26 +470,21 @@ const Nominations = styled.p`
   }
 `
 
-
-const Rule = styled.hr`
-  margin: 1.25rem 0;
-  border: 0;
-  border-top: 1px solid var(--color-border);
-`
-
 const Cta = styled.a`
   display: inline-block;
   padding: 0.7rem 1.5rem;
   border-radius: 999px;
   background: #9c6709;
-  color: #fff;
+  color: #ffffff;
   font-weight: 600;
   text-decoration: none;
+  margin-top: 1.25rem;
 
   &:hover {
     filter: brightness(0.92);
   }
 `
+
 const Socials = styled.div`
   display: flex;
   flex-wrap: wrap;
@@ -492,8 +494,10 @@ const Socials = styled.div`
   font-size: 0.9rem;
 
   a {
-    color: #3f8e88;
+    color: #ffffff;
+    font-weight: 600;
     text-decoration: underline;
     text-underline-offset: 3px;
+    text-shadow: 0 1px 3px rgba(6, 32, 43, 0.6);
   }
 `
