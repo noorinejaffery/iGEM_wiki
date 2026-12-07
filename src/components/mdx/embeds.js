@@ -277,6 +277,56 @@ const ScaledFigure = ({ href, title, dark, logical, open, frameRef }) => {
 }
 
 /**
+ * The height a same-origin figure's own content comes to at the frame's
+ * current width, so the frame can be given exactly that and show the whole
+ * figure without scrolling (FrameFigure's `autoHeight`). It is measured
+ * again whenever the frame's width changes, since the content reflows, and
+ * once more after its fonts load. 0 until it is known, or if the figure is
+ * cross-origin (its document can't be read), which leaves `aspect` in charge.
+ */
+function useContentHeight(frameRef, on) {
+  const [height, setHeight] = useState(0)
+  useEffect(() => {
+    const frame = frameRef.current
+    if (!on || !frame) return undefined
+    let raf = 0
+    const measure = () => {
+      raf = 0
+      let doc
+      try {
+        doc = frame.contentDocument
+      } catch {
+        return // Cross-origin: nothing to measure.
+      }
+      if (!doc?.body) return
+      // The frame's own height must not hold the measure up, so read the
+      // content's height with the frame laid out short.
+      const was = frame.style.height
+      frame.style.height = "0px"
+      const h = Math.max(doc.body.scrollHeight, doc.documentElement.scrollHeight)
+      frame.style.height = was
+      if (h > 0) setHeight(Math.ceil(h))
+    }
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(measure)
+    }
+    schedule()
+    frame.addEventListener("load", schedule)
+    // Its width sets how the content reflows, so measure again when it moves.
+    const observer = new ResizeObserver(schedule)
+    observer.observe(frame)
+    // Web fonts land after the first paint and change the content's height.
+    frame.contentDocument?.fonts?.ready?.then(schedule).catch(() => {})
+    return () => {
+      cancelAnimationFrame(raf)
+      frame.removeEventListener("load", schedule)
+      observer.disconnect()
+    }
+  }, [frameRef, on])
+  return height
+}
+
+/**
  * An HTML figure that lays itself out in percentages of its own box (the
  * literature pipeline's crabs), so it needs no logical-size scaling: inline it
  * is sized like an image <Figure> (at most `width` of the column and
@@ -285,16 +335,25 @@ const ScaledFigure = ({ href, title, dark, logical, open, frameRef }) => {
  */
 /**
  * `autoHeight` marks a figure whose content reflows taller as it narrows (the
- * LOBSTER fragment map is 730px tall at phone width). Its wide `aspect` would
- * leave a phone a strip a few lines high, so there the frame takes most of a
- * screen instead and the figure scrolls inside it.
+ * LOBSTER fragment map is 730px tall at phone width), so no one `aspect` fits
+ * it: inline, the frame is measured against the figure's own content and
+ * given exactly that height (see useContentHeight), so the whole figure shows
+ * without scrolling at every width. `aspect` is only the shape it starts at,
+ * before the measure, and what it takes in the window.
  */
 export const FrameFigure = ({ src, title, caption, width = "100%", aspect = "3 / 4", autoHeight = false }) => {
   const href = src.startsWith("/") ? withPrefix(src) : src
   const frameRef = useRef(null)
+  const contentH = useContentHeight(frameRef, autoHeight)
 
   return (
-    <FrameFigureWrap style={{ width: `min(${width}, calc(var(--figure-max-h) * ${aspect}))` }}>
+    <FrameFigureWrap
+      style={{
+        // Measured, its height is its content's, so the aspect cap (which
+        // would crop a tall figure) no longer applies.
+        width: contentH ? width : `min(${width}, calc(var(--figure-max-h) * ${aspect}))`,
+      }}
+    >
       <ExpandWindow title={title} inlineTitle={false} ground="var(--color-bg)" focusRef={frameRef}>
         {open => (
           <>
@@ -305,7 +364,11 @@ export const FrameFigure = ({ src, title, caption, width = "100%", aspect = "3 /
                 title={title || "Interactive figure"}
                 loading="lazy"
                 data-tall={autoHeight ? "" : undefined}
-                style={{ aspectRatio: aspect }}
+                style={
+                  contentH && !open
+                    ? { aspectRatio: "auto", height: `${contentH}px` }
+                    : { aspectRatio: aspect }
+                }
               />
             </FrameFit>
             {/* Inside the window, so the caption goes with the figure when it opens. */}

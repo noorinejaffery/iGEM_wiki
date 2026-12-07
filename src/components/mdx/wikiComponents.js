@@ -520,6 +520,17 @@ const FlowFigureWrap = styled.div`
   max-width: var(--wiki-block-max, 54rem);
   margin: var(--space-lg) 0;
 
+  /* The article spaces its own children; these are a level down, so they
+     need it here or the paragraphs beside the figure run together. The
+     first one keeps its top edge level with the figure's. */
+  > * + * {
+    margin-top: var(--space-md);
+  }
+
+  > figure + * {
+    margin-top: 0;
+  }
+
   > figure {
     float: ${({ $left }) => ($left ? "left" : "right")};
     width: ${({ $width }) => $width};
