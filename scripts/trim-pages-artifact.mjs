@@ -18,7 +18,6 @@ const legacyAssets = [
   "wiki-mockup/wiki-front-logo.png",
   "wiki-mockup/wiki-front-bottle.png",
   "wiki-mockup/wiki-front-pop-up.png",
-  "payload-media/campus.jpeg",
   "images/petadex-petase.png",
   "homepage/world-map-reference.png",
 ]

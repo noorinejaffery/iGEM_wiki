@@ -17,13 +17,6 @@
     "check:calendar": "node scripts/check-calendar.mjs",
     "sync:igem": "node scripts/sync-igem.mjs",
     "validate:content": "node scripts/validate-content.mjs",
-    "payload:develop": "npm --prefix cms/payload-app run dev -- --webpack",
-    "payload:export": "node scripts/export-payload-content.mjs",
-    "payload:import-mdx": "npm --prefix cms/payload-app run import:mdx",
-    "payload:import-media": "npm --prefix cms/payload-app run import:media",
-    "payload:sync": "node scripts/payload-sync.mjs",
-    "build:demo": "npm run payload:sync && npm run build",
-    "test:payload-blocks": "node scripts/test-payload-mdx-blocks.mjs",
     "export:logan-map": "node scripts/export-logan-map-locations.mjs"
   },
   "dependencies": {
